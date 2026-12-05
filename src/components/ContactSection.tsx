@@ -33,6 +33,7 @@ interface ContactSectionProps {
     school: string;
     github: string;
     linkedin: string;
+    itch: string;
   };
 }
 
@@ -212,6 +213,19 @@ export function ContactSection({ personalInfo }: ContactSectionProps) {
                   className="text-sm sm:text-base font-mono text-gray-200 leading-none tracking-wide transition-colors group-hover:text-emerald-300 underline decoration-emerald-500/30 underline-offset-4"
                 >
                   https://nteelab.vercel.app
+                </a>
+              </div>
+
+              {/* itch.io */}
+              <div className={`flex items-center gap-4 group transition-all duration-500 delay-650 transform ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
+                <Globe className="w-6 h-6 text-emerald-400 block shrink-0 transition-all group-hover:text-emerald-300 group-hover:scale-110" />
+                <a
+                  href={personalInfo.itch}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm sm:text-base font-mono text-gray-200 leading-none tracking-wide transition-colors group-hover:text-emerald-300 underline decoration-emerald-500/30 underline-offset-4"
+                >
+                  teehihi.itch.io
                 </a>
               </div>
             </div>

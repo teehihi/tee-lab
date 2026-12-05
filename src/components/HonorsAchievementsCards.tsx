@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 
 interface AchievementCardData {
   id: string;
@@ -7,11 +7,31 @@ interface AchievementCardData {
   badge: string;
   description: string;
   images: string[];
+  imageAlts?: string[];
+  topAlignedImageIndexes?: number[];
   initialDelayMs: number; // Staggered start delay for async carousel
   slideIntervalMs: number; // Staggered interval for async carousel
 }
 
 const achievementsCardsData: AchievementCardData[] = [
+  {
+    id: "findora-ai-riser",
+    title: "AI Riser Vietnam 2026",
+    badge: "Top 50",
+    description:
+      "Findora was named in the Top 50 of AI Riser Vietnam 2026. It uses AI-assisted photo analysis, location, and community reports to help lost items find their owners.",
+    images: [
+      "/findora/findora-ai-riser.webp",
+      "/findora/ai-riser-top50-certificate.webp",
+    ],
+    imageAlts: [
+      "Findora lost-and-found app and AI Riser Vietnam 2026 project artwork",
+      "AI Riser Vietnam 2026 Top 50 certificate for Nguyễn Nhật Thiên",
+    ],
+    topAlignedImageIndexes: [1],
+    initialDelayMs: 2200,
+    slideIntervalMs: 4300,
+  },
   {
     id: "hackathon",
     title: "HCMUTE Open Hackathon 2025",
@@ -73,7 +93,7 @@ const SingleAchievementCard: React.FC<CardItemProps> = ({ card, index }) => {
   useEffect(() => {
     if (card.images.length <= 1) return;
 
-    let intervalTimer: NodeJS.Timeout;
+    let intervalTimer: ReturnType<typeof setInterval> | undefined;
     const startTimeout = setTimeout(() => {
       setCurrentIdx((prev) => (prev + 1) % card.images.length);
 
@@ -114,12 +134,14 @@ const SingleAchievementCard: React.FC<CardItemProps> = ({ card, index }) => {
               <motion.img
                 key={currentIdx}
                 src={card.images[currentIdx]}
-                alt={`${card.title} screenshot ${currentIdx + 1}`}
+                alt={card.imageAlts?.[currentIdx] ?? `${card.title} screenshot ${currentIdx + 1}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 1.1, ease: [0.4, 0, 0.2, 1] }}
-                className="absolute inset-0 w-full h-full object-cover object-center"
+                className={`absolute inset-0 w-full h-full object-cover ${
+                  card.topAlignedImageIndexes?.includes(currentIdx) ? "object-top" : "object-center"
+                }`}
                 loading="lazy"
               />
             </AnimatePresence>
@@ -194,16 +216,95 @@ const SingleAchievementCard: React.FC<CardItemProps> = ({ card, index }) => {
   );
 };
 
+const visibleCardCount = 3;
+const rotateIntervalMs = 5000;
+const carouselEase = [0.22, 1, 0.36, 1] as const;
+
 export const HonorsAchievementsCards: React.FC = () => {
+  const regionRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(regionRef, { amount: 0.15 });
+  const reducedMotion = useReducedMotion();
+  const [startIndex, setStartIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [paused, setPaused] = useState(false);
+  const [hasHover, setHasHover] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const total = achievementsCardsData.length;
+  const rotating = inView && !reducedMotion && !paused && !hasHover && !hasFocus;
+
+  useEffect(() => {
+    if (!rotating || total <= visibleCardCount) return;
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setStartIndex((prev) => (prev + 1) % total);
+    }, rotateIntervalMs);
+    return () => window.clearInterval(timer);
+  }, [rotating, total]);
+
+  const rotateBy = (step: 1 | -1) => {
+    setDirection(step);
+    setStartIndex((prev) => (prev + step + total) % total);
+  };
+
+  const visibleCards = Array.from(
+    { length: Math.min(visibleCardCount, total) },
+    (_, slot) => achievementsCardsData[(startIndex + slot) % total],
+  );
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 w-full py-4">
-      {achievementsCardsData.map((card, idx) => (
-        <SingleAchievementCard
-          key={card.id}
-          card={card}
-          index={idx}
-        />
-      ))}
+    <div
+      ref={regionRef}
+      role="region"
+      aria-label="Honors and achievements carousel"
+      tabIndex={0}
+      aria-describedby="honors-carousel-keyboard-hint"
+      aria-keyshortcuts="ArrowLeft ArrowRight Space"
+      onMouseEnter={() => setHasHover(true)}
+      onMouseLeave={() => setHasHover(false)}
+      onFocus={() => setHasFocus(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          rotateBy(event.key === "ArrowLeft" ? -1 : 1);
+        } else if (event.key === " " && !reducedMotion) {
+          event.preventDefault();
+          setPaused((prev) => !prev);
+        }
+      }}
+      className="w-full rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"
+    >
+      <p id="honors-carousel-keyboard-hint" className="sr-only">
+        {reducedMotion
+          ? "Use the left and right arrow keys to browse achievements."
+          : `Use the left and right arrow keys to browse. Rotation is ${paused ? "paused" : "automatic when not focused"}. Press Space to ${paused ? "resume" : "pause"} automatic rotation.`}
+      </p>
+      <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 w-full py-4" aria-live={rotating ? "off" : "polite"}>
+        <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+          {visibleCards.map((card, idx) => (
+            <motion.div
+              key={card.id}
+              layout={reducedMotion ? false : "position"}
+              custom={direction}
+              variants={{
+                enter: (step: 1 | -1) => ({ opacity: 0, x: reducedMotion ? 0 : 32 * step }),
+                visible: { opacity: 1, x: 0 },
+                exit: (step: 1 | -1) => ({ opacity: 0, x: reducedMotion ? 0 : -32 * step, pointerEvents: "none" }),
+              }}
+              initial={reducedMotion ? false : "enter"}
+              animate="visible"
+              exit={reducedMotion ? undefined : "exit"}
+              transition={{ duration: reducedMotion ? 0 : 0.42, ease: carouselEase }}
+              className="min-w-0"
+            >
+              <SingleAchievementCard card={card} index={idx} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
     </div>
   );
 };

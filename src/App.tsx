@@ -102,6 +102,7 @@ const personalInfo = {
   expectedGrad: "2027",
   github: "https://github.com/teehihi",
   linkedin: "https://www.linkedin.com/in/tee21/",
+  itch: "https://teehihi.itch.io/",
   tagline: "Building AI-powered software products for real users.",
 };
 
@@ -125,6 +126,27 @@ export interface ProjectItem {
 }
 
 const projects: ProjectItem[] = [
+  {
+    id: "scammaze",
+    title: "SCAMMAZE",
+    subtitle: "Kiroween 2026 · Frankenstein",
+    description:
+      "Step into a fictional Sài Gòn and navigate scams through conversations, clues, and choices with consequences. I led world design and performance work for this browser-based 3D game, built with my team for Kiroween 2026.",
+    tags: ["React", "TypeScript", "Three.js", "React Three Fiber", "Kiroween 2026"],
+    techIcons: [
+      { name: "React", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
+      { name: "TypeScript", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" },
+      { name: "Three.js", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/threejs/threejs-original.svg" },
+      { name: "Vite", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg" },
+    ],
+    mediaType: "gif",
+    bgGraphic: "/bg1.webp",
+    mediaUrl: "/project/scammaze-preview.gif",
+    links: [
+      { label: "Play in Browser", href: "https://play.scammaze.fun/" },
+      { label: "GitHub", href: "https://github.com/teehihi/scam-maze" },
+    ],
+  },
   {
     id: "phoenixvision",
     title: "Phoenix Vision",
@@ -178,33 +200,25 @@ const projects: ProjectItem[] = [
     ],
   },
   {
-    id: "xenow",
-    title: "XeNow",
-    subtitle: "Rent Vehicles with Confidence",
+    id: "edualto",
+    title: "Edu-Alto",
+    subtitle: "Online Learning & Assessment Platform",
     description:
-      "Book cars and motorcycles through a seamless rental experience featuring smart search, identity verification, secure payments, and intuitive booking management.",
-    tags: ["React", "TypeScript", "Vite", "NodeJS", "Express", "MongoDB"],
+      "A learning platform for following courses, taking timed quizzes, and reviewing answers. Instructors can manage learning content and prepare question banks with AI assistance.",
+    tags: ["Next.js", "TypeScript", "Spring Boot", "PostgreSQL", "Redis"],
     techIcons: [
-      { name: "React", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
+      { name: "Next.js", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg" },
       { name: "TypeScript", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" },
-      { name: "Vite", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg" },
-      { name: "Node.js", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" },
-      { name: "Express", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg" },
-      { name: "MongoDB", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg" },
+      { name: "Spring Boot", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/spring/spring-original.svg" },
+      { name: "PostgreSQL", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" },
+      { name: "Redis", iconUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg" },
     ],
-    mediaType: "slideshow",
+    mediaType: "gif",
     bgGraphic: "/bg3.webp",
-    mediaImages: [
-      "https://files.catbox.moe/oe3tyt.png",
-      "https://files.catbox.moe/ygh8o2.png",
-      "https://files.catbox.moe/0fdisu.png",
-      "https://files.catbox.moe/74b8ga.png",
-      "https://files.catbox.moe/tnt29g.png",
-      "https://files.catbox.moe/5fgx8b.png",
-    ],
+    mediaUrl: "/project/edualto-demo.gif",
     links: [
-      { label: "Live Demo", href: "https://xenow.vercel.app/" },
-      { label: "More Info...", href: "#", isModal: true },
+      { label: "Live Demo", href: "https://edualto.vercel.app/" },
+      { label: "GitHub", href: "https://github.com/teehihi/edu-alto" },
     ],
   },
   {
@@ -639,6 +653,37 @@ interface SecondaryProjectItem {
 
 const supportingProjects: SecondaryProjectItem[] = [
   {
+    id: "scopegraph",
+    title: "ScopeGraph",
+    subtitle: "Code Change Impact Analysis",
+    description:
+      "Explore an indexed codebase as a dependency graph and trace a proposed change back to relevant source files. I led the architecture and full-stack integration for our Meta Global AI Developer Hackathon 2026 entry.",
+    tags: ["React", "FastAPI", "NetworkX", "MCP"],
+    mediaUrl: "/project/scopegraph-demo.gif",
+    demoUrl: "https://www.scopegraph.top/",
+    githubUrl: "https://github.com/teehihi/scope-graph",
+  },
+  {
+    id: "mua-toi",
+    title: "Mưa Tới!",
+    subtitle: "Saigon Umbrella Rush",
+    description:
+      "Read ahead in a three-ticket queue, hand out the right umbrellas, and keep your streak alive across ten neighborhood shifts or a 60-second arcade run.",
+    tags: ["HTML5", "JavaScript", "Arcade", "Game Design"],
+    mediaUrl: "https://img.itch.zone/aW1nLzMzMzM4NTAzLnBuZw==/315x250%23c/Fd8Jju.png",
+    demoUrl: "https://teehihi.itch.io/saigon-umbrella-rush",
+  },
+  {
+    id: "tram-giai-khat",
+    title: "Trạm Giải Khát",
+    subtitle: "Saigon Sip & Swap",
+    description:
+      "Run a Sài Gòn drinks cart in six match-3 shifts. Combine ingredients and special tools to finish orders while saving moves for three stars.",
+    tags: ["HTML5", "JavaScript", "Match-3", "Game Design"],
+    mediaUrl: "https://img.itch.zone/aW1nLzMzMzM4Njk1LnBuZw==/315x250%23c/IvAKDN.png",
+    demoUrl: "https://teehihi.itch.io/saigon-sip-and-swap",
+  },
+  {
     id: "dacsanviet",
     title: "Đặc Sản Việt",
     subtitle: "Bringing Local Specialties Online",
@@ -1042,14 +1087,14 @@ export default function App() {
                     Crafting <ShimmerText>AI-driven</ShimmerText> software that makes an impact.
                   </h1>
                   <p>
-                    Senior Information Technology student at <strong>HCMUTE</strong> (GPA {personalInfo.gpa}) passionate about turning AI ideas into software that people actually use.
+                    I’m a fourth-year Information Technology student at <strong>HCMUTE</strong> specializing in Software Engineering (GPA {personalInfo.gpa}).
                     <br />
-                    I build scalable full-stack applications, intelligent computer vision systems with YOLOv11, and Retrieval-Augmented Generation (RAG) solutions—focusing on clean architecture, real-world usability, and measurable impact rather than prototypes that never leave the lab.
+                    I build full-stack applications, computer vision systems, and browser games. My recent hackathon projects include <strong>ScopeGraph</strong> for the Meta Global AI Developer Hackathon and <strong>SCAMMAZE</strong> for Kiroween.
                   </p>
                   <div className="stat-strip grid grid-cols-1 sm:grid-cols-3 gap-4 my-6 w-full">
                     <Stat value="3.24" label="HCMUTE GPA" />
                     <Stat value="10+" label="Projects Built" />
-                    <Stat value="2" label="Hackathons Won" />
+                    <Stat value="4" label="Hackathons Featured" />
                   </div>
                   <div className="hero-actions">
                     <Button href="#projects">Projects & Case Studies</Button>
@@ -1125,7 +1170,7 @@ export default function App() {
               <SectionHeader
                 eyebrow="PORTFOLIO SHOWCASE"
                 title="Featured Projects & Case Studies"
-                description="Explore the AI vision systems, real-time multiplayer platforms, and full-stack web applications I've engineered."
+                description="Explore my work in browser games, computer vision, learning platforms, and real-time web applications."
               />
 
               <div className="featured-projects mt-12 space-y-10 sm:space-y-12 lg:space-y-14">

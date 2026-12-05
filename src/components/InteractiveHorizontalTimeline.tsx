@@ -30,9 +30,9 @@ const fullMilestones: Milestone[] = [
     subtitle: "Handle 50+ Concurrent Users",
   },
   {
-    year: "Early 2026",
-    title: "Phoenix Vision",
-    subtitle: "Computer Vision + IoT",
+    year: "Mid 2026",
+    title: "FCAJ Bootcamp Trainee",
+    subtitle: "Amazon Web Services\nVietnam Co., Ltd.",
   },
 ];
 
@@ -42,7 +42,7 @@ export const InteractiveHorizontalTimeline: React.FC = () => {
   // 1 = Phone glides left off-screen, timeline glides left to 100% width
   // 2 = Green line extends across to 5 nodes
   // 3 = Circular node dots 3, 4, 5 reveal sequentially
-  // 4 = Year labels (Mid 2025, Late 2025, Early 2026) reveal FIRST above nodes
+  // 4 = Year labels (Mid 2025, Late 2025, Mid 2026) reveal FIRST above nodes
   // 5 = Title & Subtitle text contents reveal AFTER below nodes
   const [animStep, setAnimStep] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
@@ -371,7 +371,7 @@ export const InteractiveHorizontalTimeline: React.FC = () => {
                       <h4 className="text-xs sm:text-sm md:text-base font-bold text-white leading-snug break-words">
                         {item.title}
                       </h4>
-                      <p className="text-[10px] sm:text-xs md:text-sm text-gray-400 font-normal leading-relaxed break-words">
+                      <p className="text-[10px] sm:text-xs md:text-sm text-gray-400 font-normal leading-relaxed break-words whitespace-pre-line">
                         {item.subtitle}
                       </p>
                     </div>
