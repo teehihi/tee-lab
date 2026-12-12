@@ -1,7 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { Iphone3DModel } from "./Iphone3DModel";
-import { MacbookLoader } from "./MacbookLoader";
-import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { lazy, useState, useEffect } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
+
+import { DecorativeScene } from "./DecorativeScene";
+
+const Iphone3DModel = lazy(() =>
+  import("./Iphone3DModel").then(({ Iphone3DModel }) => ({ default: Iphone3DModel }))
+);
 
 interface IntroShowcaseProps {
   onEnterPortfolio: () => void;
@@ -11,27 +15,14 @@ interface IntroShowcaseProps {
 export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowcaseProps) {
   const [isSlidingUp, setIsSlidingUp] = useState(false);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
-  const [showTextSequence, setShowTextSequence] = useState(false);
-  const [showBubbles, setShowBubbles] = useState(false);
+  const [loadModel, setLoadModel] = useState(false);
 
-  // Trigger sequential text & floating tech bubbles AFTER 3D model finishes entrance rise up
+  // The intro is usable immediately. Start the decorative WebGL scene after
+  // the lightweight intro has painted; the poster remains if WebGL fails.
   useEffect(() => {
-    if (isModelLoaded) {
-      const textTimer = setTimeout(() => {
-        setShowTextSequence(true);
-      }, 100);
-
-      // Trigger floating tech icon bubbles ONLY AFTER the 3D iPhone has risen and appeared into position (~1100ms)
-      const bubblesTimer = setTimeout(() => {
-        setShowBubbles(true);
-      }, 1100);
-
-      return () => {
-        clearTimeout(textTimer);
-        clearTimeout(bubblesTimer);
-      };
-    }
-  }, [isModelLoaded]);
+    const timer = window.setTimeout(() => setLoadModel(true), 750);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Lock body scroll while Intro Showcase is active and ensure scroll is reset to top Hero section
   useEffect(() => {
@@ -73,22 +64,6 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
           : "opacity-100 translate-y-0"
       }`}
     >
-      {/* Full-Screen Macbook Isometric Loading Overlay */}
-      <div
-        className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#07070a] transition-opacity duration-700 ${
-          isModelLoaded ? "opacity-0 pointer-events-none" : "opacity-100"
-        }`}
-      >
-        <img
-          src="/bgintro.avif"
-          alt="Loading Background"
-          className="absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none"
-        />
-        <div className="relative z-10">
-          <MacbookLoader />
-        </div>
-      </div>
-
       {/* Background Images Layer (Cross-fades & floats gently) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Base Background: Fill screen */}
@@ -117,27 +92,21 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
         >
           {/* 1. Main Title ("Ideas Into Software.") */}
           <h1
-            className={`text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white leading-none mb-4 sm:mb-6 transition-all duration-700 delay-100 transform ${
-              showTextSequence ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-6"
-            }`}
+            className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white leading-none mb-4 sm:mb-6"
           >
             Ideas Into <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Software.</span>
           </h1>
 
           {/* 2. Subtitle Description */}
           <p
-            className={`max-w-2xl mx-auto text-sm sm:text-base text-white/70 font-normal leading-relaxed mb-8 px-4 transition-all duration-700 delay-300 transform ${
-              showTextSequence ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-6"
-            }`}
+            className="max-w-2xl mx-auto text-sm sm:text-base text-white/70 font-normal leading-relaxed mb-8 px-4"
           >
             Exploring the intersection of software engineering, artificial intelligence, and thoughtful product design through projects built for real users.
           </p>
 
           {/* 3. CTA Interactive Button */}
           <div
-            className={`flex items-center justify-center gap-4 relative z-30 transition-all duration-700 delay-500 transform ${
-              showTextSequence ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-6"
-            }`}
+            className="flex items-center justify-center gap-4 relative z-30"
           >
             <button
               onClick={handleStartTransition}
@@ -158,7 +127,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
           {/* 1. React Bubble (Top Left - Smooth Fade/Slide) */}
           <div
             className={`absolute top-[18%] left-[14%] sm:left-[19%] md:left-[22%] z-20 pointer-events-none transition-all duration-1000 ease-out transform ${
-              showBubbles
+              isModelLoaded
                 ? "opacity-100 translate-y-0 scale-100 delay-100"
                 : "opacity-0 translate-y-10 scale-90"
             }`}
@@ -173,7 +142,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
           {/* 2. Node.js Bubble (Middle-Lower Left - Smooth Fade/Slide) */}
           <div
             className={`absolute top-[48%] left-[10%] sm:left-[14%] md:left-[17%] z-20 pointer-events-none transition-all duration-1000 ease-out transform ${
-              showBubbles
+              isModelLoaded
                 ? "opacity-100 translate-y-0 scale-100 delay-300"
                 : "opacity-0 translate-y-10 scale-90"
             }`}
@@ -188,7 +157,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
           {/* 3. Python Bubble (Top Right - Smooth Fade/Slide) */}
           <div
             className={`absolute top-[20%] right-[14%] sm:right-[19%] md:right-[22%] z-20 pointer-events-none transition-all duration-1000 ease-out transform ${
-              showBubbles
+              isModelLoaded
                 ? "opacity-100 translate-y-0 scale-100 delay-200"
                 : "opacity-0 translate-y-10 scale-90"
             }`}
@@ -203,7 +172,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
           {/* 4. DB Bubble (Middle-Lower Right - Smooth Fade/Slide) */}
           <div
             className={`absolute top-[50%] right-[10%] sm:right-[14%] md:right-[17%] z-20 pointer-events-none transition-all duration-1000 ease-out transform ${
-              showBubbles
+              isModelLoaded
                 ? "opacity-100 translate-y-0 scale-100 delay-400"
                 : "opacity-0 translate-y-10 scale-90"
             }`}
@@ -215,13 +184,25 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
             />
           </div>
 
-          <Iphone3DModel
-            screenImage="/phone-screen.png"
-            isZoomedIn={isSlidingUp}
-            onZoomComplete={() => { }}
-            onModelLoaded={() => setIsModelLoaded(true)}
-            className="w-full"
-          />
+          <div className="relative w-full h-[520px] sm:h-[600px] lg:h-[680px]">
+            {!isModelLoaded && (
+              <div className="pointer-events-none absolute inset-0 flex justify-center items-start pt-12 sm:items-center sm:pt-0" aria-hidden="true">
+                <div className="w-[138px] sm:w-[200px] aspect-[0.49] rounded-[26px] sm:rounded-[38px] border-[5px] border-[#747780] bg-[#0c1016] overflow-hidden shadow-[0_24px_90px_rgba(16,185,129,0.22)] rotate-[-6deg]">
+                  <img src="/phone-screen.webp" alt="" className="w-full h-full object-cover" />
+                </div>
+              </div>
+            )}
+            {loadModel && (isModelLoaded || !isSlidingUp) && (
+              <DecorativeScene>
+                <Iphone3DModel
+                  screenImage="/phone-screen.webp"
+                  isZoomedIn={isSlidingUp}
+                  onModelLoaded={() => setIsModelLoaded(true)}
+                  className="w-full"
+                />
+              </DecorativeScene>
+            )}
+          </div>
         </div>
       </main>
 

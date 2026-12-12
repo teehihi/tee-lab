@@ -1,6 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { lazy, useState, useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { DualIphone3DModel } from "./DualIphone3DModel";
+import { useNearViewport } from "../utils/useNearViewport";
+
+import { DecorativeScene } from "./DecorativeScene";
+
+const DualIphone3DModel = lazy(() =>
+  import("./DualIphone3DModel").then(({ DualIphone3DModel }) => ({ default: DualIphone3DModel })),
+);
 
 interface Milestone {
   year: string;
@@ -47,6 +53,7 @@ export const InteractiveHorizontalTimeline: React.FC = () => {
   const [animStep, setAnimStep] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const loadPhone = useNearViewport(containerRef);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -157,10 +164,14 @@ export const InteractiveHorizontalTimeline: React.FC = () => {
             }`}
         >
           <div className="w-full min-h-[460px] sm:min-h-[540px] flex items-center justify-center lg:justify-start relative">
-            <DualIphone3DModel
-              screenImageFront="/fbUTE.png"
-              screenImageBack="/screenMapUTE.png"
-            />
+            {loadPhone && (
+              <DecorativeScene>
+                <DualIphone3DModel
+                  screenImageFront="/fbUTE.png"
+                  screenImageBack="/screenMapUTE.png"
+                />
+              </DecorativeScene>
+            )}
           </div>
         </div>
 

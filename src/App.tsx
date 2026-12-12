@@ -1,5 +1,5 @@
 // Cache Invalidation Timestamp: 2026-08-07T22:54:55Z
-import React, { useState, useEffect, useRef } from "react";
+import React, { lazy, useState, useEffect, useRef } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -66,13 +66,17 @@ import {
   ThemeToggle,
 } from "./components/effects";
 import { Button, Card, SectionHeader, Stat } from "./components/ui";
-import { Macbook3DModel } from "./components/Macbook3DModel";
-import { DualIphone3DModel } from "./components/DualIphone3DModel";
 import { InteractiveHorizontalTimeline } from "./components/InteractiveHorizontalTimeline";
 import { IntroShowcase } from "./components/IntroShowcase";
 import { HonorsAchievementsCards } from "./components/HonorsAchievementsCards";
 import { ContactSection } from "./components/ContactSection";
-import { preload3DAssets } from "./utils/modelCache";
+import { useNearViewport } from "./utils/useNearViewport";
+
+import { DecorativeScene } from "./components/DecorativeScene";
+
+const Macbook3DModel = lazy(() =>
+  import("./components/Macbook3DModel").then(({ Macbook3DModel }) => ({ default: Macbook3DModel })),
+);
 
 function Github({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -375,6 +379,8 @@ function ProjectSlideshow({ images, title }: { images: string[]; title: string }
         <img
           key={currentIndex}
           src={images[currentIndex]}
+          loading="lazy"
+          decoding="async"
           alt={`${title} screenshot ${currentIndex + 1}`}
           style={{
             animation:
@@ -437,6 +443,8 @@ function ProjectMedia({ project }: { project: ProjectItem }) {
       <div className="relative w-full h-full min-h-[240px] sm:min-h-[300px] overflow-hidden rounded-2xl border border-white/10 flex items-center justify-center">
         <img
           src={project.mediaUrl}
+          loading="lazy"
+          decoding="async"
           alt={`${project.title} GIF Demo`}
           className="w-full h-full object-cover object-center rounded-2xl"
         />
@@ -450,6 +458,8 @@ function ProjectMedia({ project }: { project: ProjectItem }) {
       {project.mediaUrl ? (
         <img
           src={project.mediaUrl}
+          loading="lazy"
+          decoding="async"
           alt={`${project.title} Media`}
           className="w-full h-full object-cover object-center"
         />
@@ -472,12 +482,15 @@ function ScrollProjectCard({
   project,
   index,
   onOpenModal,
+  mediaEnabled,
 }: {
   project: ProjectItem;
   index: number;
+  mediaEnabled: boolean;
   onOpenModal?: (project: ProjectItem) => void;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const loadMedia = useNearViewport(cardRef, mediaEnabled);
   const [isInFocus, setIsInFocus] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
@@ -542,6 +555,8 @@ function ScrollProjectCard({
       {/* Full Background Card Image with 85% Opacity (bg1.webp, Bg2.webp, bg3.webp) */}
       <img
         src={project.bgGraphic}
+        loading="lazy"
+        decoding="async"
         alt=""
         className="absolute inset-0 w-full h-full object-fill z-0 pointer-events-none opacity-85"
       />
@@ -552,7 +567,7 @@ function ScrollProjectCard({
           <div className="relative flex items-center justify-center w-full">
             {/* Primary Media Card Mockup */}
             <div className="relative z-10 w-full sm:w-[94%] aspect-[16/10] rounded-xl overflow-hidden border border-white/20 bg-black/90 shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
-              <ProjectMedia project={project} />
+              {loadMedia && <ProjectMedia project={project} />}
             </div>
           </div>
         </div>
@@ -578,6 +593,8 @@ function ScrollProjectCard({
                 >
                   <img
                     src={tech.iconUrl}
+                    loading="lazy"
+                    decoding="async"
                     alt={tech.name}
                     className="w-7 h-7 sm:w-8 sm:h-8 object-contain drop-shadow-md transition-transform"
                     onError={(e) => {
@@ -647,6 +664,7 @@ interface SecondaryProjectItem {
   description: string;
   tags: string[];
   mediaUrl?: string;
+  posterUrl?: string;
   demoUrl?: string;
   githubUrl?: string;
 }
@@ -670,7 +688,8 @@ const supportingProjects: SecondaryProjectItem[] = [
     description:
       "Read ahead in a three-ticket queue, hand out the right umbrellas, and keep your streak alive across ten neighborhood shifts or a 60-second arcade run.",
     tags: ["HTML5", "JavaScript", "Arcade", "Game Design"],
-    mediaUrl: "https://img.itch.zone/aW1nLzMzMzM4NTAzLnBuZw==/315x250%23c/Fd8Jju.png",
+    mediaUrl: "/project/mua-toi-gameplay.gif",
+    posterUrl: "/project/mua-toi-gameplay.webp",
     demoUrl: "https://teehihi.itch.io/saigon-umbrella-rush",
   },
   {
@@ -680,7 +699,8 @@ const supportingProjects: SecondaryProjectItem[] = [
     description:
       "Run a Sài Gòn drinks cart in six match-3 shifts. Combine ingredients and special tools to finish orders while saving moves for three stars.",
     tags: ["HTML5", "JavaScript", "Match-3", "Game Design"],
-    mediaUrl: "https://img.itch.zone/aW1nLzMzMzM4Njk1LnBuZw==/315x250%23c/IvAKDN.png",
+    mediaUrl: "/project/tram-giai-khat-gameplay.gif",
+    posterUrl: "/project/tram-giai-khat-gameplay.webp",
     demoUrl: "https://teehihi.itch.io/saigon-sip-and-swap",
   },
   {
@@ -733,7 +753,7 @@ const supportingProjects: SecondaryProjectItem[] = [
   },
 ];
 
-function Flip3DProjectCard({ project }: { project: SecondaryProjectItem }) {
+function Flip3DProjectCard({ project, loadMedia }: { project: SecondaryProjectItem; loadMedia: boolean }) {
   return (
     <a
       href={project.demoUrl || "#"}
@@ -744,11 +764,20 @@ function Flip3DProjectCard({ project }: { project: SecondaryProjectItem }) {
       {/* TOP MEDIA AREA (ẢNH / GIF) & 3D FLIP OVERLAY */}
       <div className="relative w-full h-[200px] sm:h-[220px] overflow-hidden bg-[#0d0e12] perspective-1000 flex items-center justify-center">
         {project.mediaUrl ? (
-          <img
-            src={project.mediaUrl}
-            alt={project.title}
-            className="w-full h-full object-cover transition-all duration-600 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] group-hover:scale-0 group-hover:opacity-0"
-          />
+          loadMedia && (
+            <picture className="block w-full h-full">
+              {project.posterUrl && (
+                <source media="(prefers-reduced-motion: reduce)" srcSet={project.posterUrl} />
+              )}
+              <img
+                src={project.mediaUrl}
+                alt={project.title}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover transition-all duration-600 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] group-hover:scale-0 group-hover:opacity-0"
+              />
+            </picture>
+          )
         ) : (
           <div className="flex flex-col items-center justify-center p-6 text-center transition-all duration-600 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] group-hover:scale-0 group-hover:opacity-0">
             <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-emerald-400 mb-2 group-hover:scale-110 transition-transform">
@@ -947,10 +976,9 @@ export default function App() {
   const [isCarouselVisible, setIsCarouselVisible] = useState(false);
   const carouselRef = useRef<HTMLElement>(null);
 
-  React.useEffect(() => {
-    // Proactively preload 3D models and textures in background
-    preload3DAssets();
-  }, []);
+  const macRef = useRef<HTMLDivElement>(null);
+  const loadMac = useNearViewport(macRef, !showIntro);
+  const loadCarousel = useNearViewport(carouselRef, !showIntro);
 
   React.useEffect(() => {
     const el = skillsRef.current;
@@ -1150,12 +1178,19 @@ export default function App() {
                 </div>
 
                 {/* RIGHT COLUMN: 6 Columns wide for Large 3D Three.js WebGL Macbook Model */}
-                <div className="flex items-center justify-center w-full lg:col-span-6 relative z-20 overflow-visible">
-                  <Macbook3DModel
-                    screenImage="/bannerMac.png"
-                    className="h-[440px] sm:h-[500px] lg:h-[540px]"
-                    onLidOpenStateChange={(isOpen) => setIsMacOpen(isOpen)}
-                  />
+                <div
+                  ref={macRef}
+                  className="flex items-center justify-center w-full lg:col-span-6 relative z-20 overflow-visible h-[440px] sm:h-[500px] lg:h-[540px]"
+                >
+                  {loadMac && (
+                    <DecorativeScene>
+                      <Macbook3DModel
+                        screenImage="/bannerMac.png"
+                        className="h-[440px] sm:h-[500px] lg:h-[540px]"
+                        onLidOpenStateChange={setIsMacOpen}
+                      />
+                    </DecorativeScene>
+                  )}
                 </div>
               </div>
             </div>
@@ -1179,6 +1214,7 @@ export default function App() {
                     key={project.id}
                     project={project}
                     index={idx}
+                    mediaEnabled={!showIntro}
                     onOpenModal={() => setIsXeNowModalOpen(true)}
                   />
                 ))}
@@ -1214,7 +1250,7 @@ export default function App() {
             <div className="relative w-full overflow-hidden flex py-4">
               <div className="flex gap-6 animate-marquee-scroll shrink-0 min-w-full">
                 {[...supportingProjects, ...supportingProjects, ...supportingProjects, ...supportingProjects].map((proj, idx) => (
-                  <Flip3DProjectCard key={`${proj.id}-${idx}`} project={proj} />
+                  <Flip3DProjectCard key={`${proj.id}-${idx}`} project={proj} loadMedia={loadCarousel} />
                 ))}
               </div>
             </div>

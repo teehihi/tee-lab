@@ -27,12 +27,17 @@ export function Macbook3DModel({ screenImage, className = "", onLidOpenStateChan
     // Camera X=0 (centered), Y=0.20 (vertically centered with cards), Z=9.4 (safety margin buffer around all 4 edges)
     camera.position.set(0, 0.20, 9.4);
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return; // Decorative 3D must never block access to the portfolio.
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;

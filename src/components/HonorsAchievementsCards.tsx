@@ -33,6 +33,22 @@ const achievementsCardsData: AchievementCardData[] = [
     slideIntervalMs: 4300,
   },
   {
+    id: "promptToPlay",
+    title: "VNG Prompt To Play 2026",
+    badge: "Top 28 Finalist Teams",
+    description:
+      "Selected as one of the Top 28 finalist teams in VNGGames Prompt To Play 2026, building an AI-powered puzzle game within a 24-hour game jam.",
+    images: [
+      "/promptToPlay/1.webp",
+      "/promptToPlay/2.webp",
+      "/promptToPlay/3.webp",
+      "/promptToPlay/4.webp",
+      "/promptToPlay/5.webp",
+    ],
+    initialDelayMs: 2800,
+    slideIntervalMs: 3900,
+  },
+  {
     id: "hackathon",
     title: "HCMUTE Open Hackathon 2025",
     badge: "Outstanding Team Award",
@@ -62,22 +78,7 @@ const achievementsCardsData: AchievementCardData[] = [
     initialDelayMs: 1400,
     slideIntervalMs: 4300,
   },
-  {
-    id: "promptToPlay",
-    title: "VNG Prompt To Play 2026",
-    badge: "Top 28 Finalist Teams",
-    description:
-      "Selected as one of the Top 28 finalist teams in VNGGames Prompt To Play 2026, building an AI-powered puzzle game within a 24-hour game jam.",
-    images: [
-      "/promptToPlay/1.webp",
-      "/promptToPlay/2.webp",
-      "/promptToPlay/3.webp",
-      "/promptToPlay/4.webp",
-      "/promptToPlay/5.webp",
-    ],
-    initialDelayMs: 2800,
-    slideIntervalMs: 3900,
-  },
+
 ];
 
 interface CardItemProps {
