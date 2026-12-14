@@ -11,6 +11,24 @@ dracoLoader.setDecoderPath("/draco/");
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(dracoLoader);
 
+
+// The static archive avoids relying on CDN compression for binary GLBs.
+async function loadPackedGLTF(url: string): Promise<GLTF> {
+  const response = await fetch(url, { mode: "cors", credentials: "same-origin" });
+  if (!response.ok) throw new Error(`Model request failed: ${response.status}`);
+
+  const transfer = await response.arrayBuffer();
+  const bytes = new Uint8Array(transfer);
+  // Some hosts may already decode gzip via the response's Content-Encoding.
+  const glb = bytes[0] === 0x1f && bytes[1] === 0x8b
+    ? await new Response(
+        new Blob([transfer]).stream().pipeThrough(new DecompressionStream("gzip"))
+      ).arrayBuffer()
+    : transfer;
+  const path = new URL(".", new URL(url, document.baseURI)).href;
+  return new Promise<GLTF>((resolve, reject) => gltfLoader.parse(glb, path, resolve, reject));
+}
+
 const textureLoader = new THREE.TextureLoader();
 
 // In-Memory Global Caches
@@ -41,22 +59,15 @@ export async function loadGLTFModel(url: string): Promise<GLTF> {
     };
   }
 
-  // 3. Initiate Load
-  const loadPromise = new Promise<GLTF>((resolve, reject) => {
-    gltfLoader.load(
-      url,
-      (gltf) => {
-        gltfCache.set(url, gltf);
-        activeLoadingPromises.delete(url);
-        resolve(gltf);
-      },
-      undefined,
-      (error) => {
-        activeLoadingPromises.delete(url);
-        reject(error);
-      }
-    );
-  });
+  // Cache successful loads and clear failed attempts so they can be retried.
+  const loadPromise = (url.endsWith(".glb.gz")
+    ? loadPackedGLTF(url)
+    : gltfLoader.loadAsync(url))
+    .then((gltf) => {
+      gltfCache.set(url, gltf);
+      return gltf;
+    })
+    .finally(() => activeLoadingPromises.delete(url));
 
   activeLoadingPromises.set(url, loadPromise);
   const gltf = await loadPromise;

@@ -102,8 +102,8 @@ export function Iphone3DModel({
     screenTexture.rotation = Math.PI;
     screenTexture.generateMipmaps = false;
 
-    loadGLTFModel("/models/iphone-fast.glb")
-      .catch(() => loadGLTFModel("/models/iphone-optimized.glb"))
+    loadGLTFModel("/models/iphone-intro-v3.glb.gz")
+      .catch(() => loadGLTFModel("/models/iphone-fast.glb"))
       .then((gltf) => {
         if (!isMounted) return;
         // Rotate 180 deg around Y so FRONT DISPLAY screen faces camera
