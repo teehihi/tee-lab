@@ -1,10 +1,10 @@
-import { lazy, useState, useEffect } from "react";
+import { lazy, useState, useEffect, useRef } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 
 import { DecorativeScene } from "./DecorativeScene";
 import { MacbookLoader } from "./MacbookLoader";
 
-const SKIP_INTRO_AFTER_MS = 2200;
+const INTRO_LOAD_SAFETY_LIMIT_MS = 30000;
 
 const Iphone3DModel = lazy(() =>
   import("./Iphone3DModel").then(({ Iphone3DModel }) => ({ default: Iphone3DModel }))
@@ -18,13 +18,14 @@ interface IntroShowcaseProps {
 export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowcaseProps) {
   const [isSlidingUp, setIsSlidingUp] = useState(false);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
-  const [canSkipIntro, setCanSkipIntro] = useState(false);
+  const enterPortfolioRef = useRef(onEnterPortfolio);
+  enterPortfolioRef.current = onEnterPortfolio;
   const showLoader = !isModelLoaded;
 
-  // Keep the original loader visible; offer direct entry if 3D is slow or unavailable.
+  // Wait for the real model on the normal path. Only skip on failure or a stalled request.
   useEffect(() => {
     if (isModelLoaded) return;
-    const timer = window.setTimeout(() => setCanSkipIntro(true), SKIP_INTRO_AFTER_MS);
+    const timer = window.setTimeout(() => enterPortfolioRef.current(), INTRO_LOAD_SAFETY_LIMIT_MS);
     return () => window.clearTimeout(timer);
   }, [isModelLoaded]);
 
@@ -38,7 +39,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
   }, []);
 
   const handleStartTransition = () => {
-    if (isSlidingUp || (showLoader && !canSkipIntro)) return;
+    if (isSlidingUp || showLoader) return;
 
     // Reset window scroll position to top Hero section
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -73,15 +74,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
         className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#07070a] transition-opacity duration-700 motion-reduce:transition-none ${showLoader ? "opacity-100" : "opacity-0 pointer-events-none"}`}
       >
         <img src="/bgintro.avif" alt="" className="absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none" />
-        {showLoader && (
-          <div className="relative z-10 flex flex-col items-center gap-5">
-            <div role="status"><MacbookLoader /></div>
-            {canSkipIntro && !isSlidingUp && (
-              <button type="button" onClick={handleStartTransition} className="group relative z-30 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white text-black font-semibold text-sm transition-all duration-300 hover:bg-emerald-400 hover:text-black hover:scale-105 shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:shadow-[0_0_40px_rgba(16,185,129,0.5)] cursor-pointer active:scale-95">
-                <span>Explore Portfolio</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-            )}
+        {showLoader && <div role="status" className="relative z-10"><MacbookLoader /></div>}
           </div>
         )}
       </div>
@@ -214,6 +207,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
                   screenImage="/phone-screen.webp"
                   isZoomedIn={isSlidingUp}
                   onModelLoaded={() => setIsModelLoaded(true)}
+                  onModelError={() => enterPortfolioRef.current()}
                   className="w-full"
                 />
               </DecorativeScene>
