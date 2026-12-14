@@ -75,8 +75,6 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
       >
         <img src="/bgintro.avif" alt="" className="absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none" />
         {showLoader && <div role="status" className="relative z-10"><MacbookLoader /></div>}
-          </div>
-        )}
       </div>
 
       {/* Background Images Layer (Cross-fades & floats gently) */}
