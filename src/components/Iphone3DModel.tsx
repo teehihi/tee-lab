@@ -8,6 +8,7 @@ interface Iphone3DModelProps {
   isZoomedIn?: boolean;
   onZoomComplete?: () => void;
   onModelLoaded?: () => void;
+  onModelError?: () => void;
   className?: string;
 }
 
@@ -16,6 +17,7 @@ export function Iphone3DModel({
   isZoomedIn = false,
   onZoomComplete,
   onModelLoaded,
+  onModelError,
   className = "",
 }: Iphone3DModelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,6 +33,8 @@ export function Iphone3DModel({
 
   const onModelLoadedRef = useRef(onModelLoaded);
   onModelLoadedRef.current = onModelLoaded;
+  const onModelErrorRef = useRef(onModelError);
+  onModelErrorRef.current = onModelError;
 
   const entranceProgressRef = useRef(0);
   const isModelLoadedInSceneRef = useRef(false);
@@ -61,6 +65,7 @@ export function Iphone3DModel({
         powerPreference: "high-performance",
       });
     } catch {
+      onModelErrorRef.current?.();
       return; // Decorative 3D must never block access to the portfolio.
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -97,7 +102,7 @@ export function Iphone3DModel({
     screenTexture.rotation = Math.PI;
     screenTexture.generateMipmaps = false;
 
-    loadGLTFModel("/models/iphone.glb")
+    loadGLTFModel("/models/iphone-optimized.glb")
       .then((gltf) => {
         if (!isMounted) return;
         // Rotate 180 deg around Y so FRONT DISPLAY screen faces camera
@@ -148,7 +153,11 @@ export function Iphone3DModel({
           onModelLoadedRef.current();
         }
       })
-      .catch((err) => console.error("Error loading iphone.glb:", err));
+      .catch((err) => {
+        if (!isMounted) return;
+        console.error("Error loading iPhone model:", err);
+        onModelErrorRef.current?.();
+      });
 
     // 5. Interactive Mouse Hover & 360-Degree Continuous Drag Rotation Physics
     let isDragging = false;
