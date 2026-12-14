@@ -1,4 +1,4 @@
-import { lazy, useState, useEffect } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 
 import { DecorativeScene } from "./DecorativeScene";
@@ -6,6 +6,8 @@ import { DecorativeScene } from "./DecorativeScene";
 const Iphone3DModel = lazy(() =>
   import("./Iphone3DModel").then(({ Iphone3DModel }) => ({ default: Iphone3DModel }))
 );
+
+const EXIT_MS = 420;
 
 interface IntroShowcaseProps {
   onEnterPortfolio: () => void;
@@ -15,50 +17,35 @@ interface IntroShowcaseProps {
 export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowcaseProps) {
   const [isSlidingUp, setIsSlidingUp] = useState(false);
   const [isModelLoaded, setIsModelLoaded] = useState(false);
+  // Keep the 24 MiB decorative model out of the normal entry path.
   const [loadModel, setLoadModel] = useState(false);
+  const exitTimer = useRef<number | undefined>(undefined);
 
-  // The intro is usable immediately. Start the decorative WebGL scene after
-  // the lightweight intro has painted; the poster remains if WebGL fails.
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoadModel(true), 750);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Lock body scroll while Intro Showcase is active and ensure scroll is reset to top Hero section
   useEffect(() => {
     window.scrollTo(0, 0);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      window.clearTimeout(exitTimer.current);
     };
   }, []);
 
   const handleStartTransition = () => {
     if (isSlidingUp) return;
-
-    // Reset window scroll position to top Hero section
-    window.scrollTo({ top: 0, behavior: "instant" });
-
-    // Phase 1 (t = 0ms): Start 3D spinning cross-fade blend transition
-    setIsSlidingUp(true);
-
-    // Phase 2 (t = 300ms): Trigger portfolio hero section cross-fade in
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      onMidTransition?.();
-    }, 300);
-
-    // Phase 3 (t = 1600ms): Intro showcase fully dissolved into portfolio, unmount cleanly
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      document.body.style.overflow = "";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onEnterPortfolio();
-    }, 1600);
+      return;
+    }
+
+    setIsSlidingUp(true);
+    onMidTransition?.();
+    exitTimer.current = window.setTimeout(onEnterPortfolio, EXIT_MS);
   };
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#07070a] text-white select-none transition-all duration-[1600ms] cubic-bezier(0.16,1,0.3,1) transform ${
+      className={`fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#07070a] text-white select-none transition-all duration-[420ms] cubic-bezier(0.16,1,0.3,1) transform ${
         isSlidingUp
           ? "opacity-0 -translate-y-[25vh] pointer-events-none"
           : "opacity-100 translate-y-0"
@@ -69,14 +56,17 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
         {/* Base Background: Fill screen */}
         <img
           src="/bgintro.avif"
-          alt="Intro Background"
+          alt=""
+          fetchPriority="high"
           className="absolute inset-0 w-full h-full object-cover"
         />
         {/* Bottom-Aligned Overlay Background Loop */}
         <div className="absolute inset-x-0 bottom-[-2%] flex items-end justify-center pointer-events-none">
           <img
             src="/bgintro2.avif"
-            alt="Intro Bottom Graphic"
+            alt=""
+            decoding="async"
+            fetchPriority="low"
             className="w-[82%] max-w-[1050px] h-auto object-contain pointer-events-none select-none opacity-95"
           />
         </div>
@@ -86,7 +76,7 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pt-6 sm:pt-10 max-w-5xl mx-auto w-full">
         {/* Hero Title & Subtitle (Cross-fades & slides up gently) */}
         <div
-          className={`relative z-30 transition-all duration-[1200ms] cubic-bezier(0.16,1,0.3,1) transform ${
+          className={`relative z-30 transition-all duration-[420ms] cubic-bezier(0.16,1,0.3,1) transform ${
             isSlidingUp ? "opacity-0 -translate-y-[35vh] scale-95" : "opacity-100 translate-y-0 scale-100"
           }`}
         >
@@ -106,25 +96,41 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
 
           {/* 3. CTA Interactive Button */}
           <div
-            className="flex items-center justify-center gap-4 relative z-30"
+            className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 relative z-30"
           >
             <button
+              type="button"
+              disabled={isSlidingUp}
               onClick={handleStartTransition}
               className="group relative z-30 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white text-black font-semibold text-sm transition-all duration-300 hover:bg-emerald-400 hover:text-black hover:scale-105 shadow-[0_0_30px_rgba(255,255,255,0.25)] hover:shadow-[0_0_40px_rgba(16,185,129,0.5)] cursor-pointer active:scale-95"
             >
               <span>Explore Portfolio</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
+            <button
+              type="button"
+              disabled={isSlidingUp}
+              aria-pressed={loadModel}
+              onClick={() => {
+                setIsModelLoaded(false);
+                setLoadModel(!loadModel);
+              }}
+              className="rounded-full px-3 py-2 text-xs text-white/70 hover:text-white disabled:cursor-default disabled:text-white/50 focus-visible:outline focus-visible:outline-offset-4"
+            >
+              {loadModel ? "Hide 3D" : "Show 3D"}
+            </button>
           </div>
         </div>
 
         {/* 3D iPhone 17 Pro Max Canvas Container & Tech Bubbles (Stays centered & spins in clear view) */}
         <div
-          className={`w-full max-w-4xl relative z-10 -mt-2 sm:-mt-4 flex items-center justify-center transition-all duration-[1600ms] cubic-bezier(0.16,1,0.3,1) transform ${
+          className={`w-full max-w-4xl relative z-10 -mt-2 sm:-mt-4 flex items-center justify-center transition-all duration-[420ms] cubic-bezier(0.16,1,0.3,1) transform ${
             isSlidingUp ? "opacity-0 -translate-y-[20vh] scale-105" : "opacity-100 translate-y-0 scale-100"
           }`}
         >
           {/* 1. React Bubble (Top Left - Smooth Fade/Slide) */}
+          {loadModel && (
+            <>
           <div
             className={`absolute top-[18%] left-[14%] sm:left-[19%] md:left-[22%] z-20 pointer-events-none transition-all duration-1000 ease-out transform ${
               isModelLoaded
@@ -180,9 +186,14 @@ export function IntroShowcase({ onEnterPortfolio, onMidTransition }: IntroShowca
             <img
               src="/dbBubble.webp"
               alt="DB Bubble"
+              decoding="async"
+              fetchPriority="low"
               className="w-18 sm:w-26 md:w-28 h-auto object-contain select-none filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] animate-float-bubble-4"
             />
           </div>
+
+            </>
+          )}
 
           <div className="relative w-full h-[520px] sm:h-[600px] lg:h-[680px]">
             {!isModelLoaded && (
